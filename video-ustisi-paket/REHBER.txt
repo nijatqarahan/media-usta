@@ -1,0 +1,132 @@
+﻿ۋىدىيو ئۇستىسى — KURULUM VE APK REHBERİ
+Hazırlanma tarihi: 1 Aralık 2026. Menü adları zamanla değişebilir.
+
+ZIP İÇİNDE NE VAR?
+  REHBER.txt               bu dosya
+  site/                    internete yüklenecek uygulama (hepsi gerekli)
+  site/index.html          uygulamanın kendisi
+
+======================================================================
+BÖLÜM A - LAPTOP'TA HEMEN DENEMEK
+======================================================================
+1. Zip dosyasına sağ tıklayın > "Tümünü ayıkla".
+2. site klasöründeki index.html dosyasına çift tıklayın (Chrome veya Edge).
+Bu yolda uygulama olarak kurma ve çevrimdışı önbellek çalışmaz; yalnızca deneme içindir.
+Telefonda zip içinden HTML açmak güvenilir değildir; B bölümünü yapın.
+
+======================================================================
+BÖLÜM B - UYGULAMAYI İNTERNETE KOYMAK (GitHub Pages)
+======================================================================
+APK yapmak için uygulamanın bir https adresi olmalı.
+UYARI: Ücretsiz hesapta depo "Public" olmalı. Yani kodunuzu herkes görebilir.
+Depoya şifre, kişisel dosya veya anahtar dosyası KOYMAYIN.
+
+1. Bilgisayarda github.com'a girin ve oturum açın.
+2. Sağ üstte "+" > "New repository".
+3. Repository name: KULLANICIADINIZ.github.io
+   (KULLANICIADINIZ yerine kendi GitHub kullanıcı adınız, küçük harflerle.)
+   Bu ad önemli: APK'da adres çubuğunun gizlenmesi için dosya sitenin kökünde olmalı.
+   Bu adla bir deponuz zaten varsa içindekilerin üzerine yazmayın; önce durup bakın.
+4. "Public" seçin > "Create repository".
+5. "uploading an existing file" bağlantısına (veya Add file > Upload files) tıklayın.
+6. Bilgisayarda site klasörünün İÇİNE girin. Windows'ta Görünüm > "Gizli öğeler"
+   işaretli olsun. İçindeki HER ŞEYİ seçip tarayıcıya sürükleyin.
+   site klasörünün kendisini değil, içindekileri sürükleyin.
+7. "Commit changes" düğmesine basın.
+8. Depoda şunların göründüğünü kontrol edin:
+   index.html, manifest.webmanifest, sw.js, icons, .nojekyll, .well-known
+   .nojekyll eksikse: Add file > Create new file > ad: .nojekyll > Commit.
+   .well-known eksikse: Add file > Create new file >
+   ad: .well-known/assetlinks.json > içine [] yazın > Commit.
+9. Settings > Pages. "Build and deployment" altında Source: "Deploy from a branch",
+   Branch: main, klasör: / (root) > "Save".
+10. Birkaç dakika bekleyin. Adres: https://KULLANICIADINIZ.github.io
+11. Bu adresi açıp uygulamanın geldiğini kontrol edin.
+
+APK'SIZ KURULUM (en kolayı):
+  Android telefon/tablet: adresi Chrome'da açın > üç nokta menüsü >
+  "Uygulamayı yükle" veya "Ana ekrana ekle".
+  Laptop: Chrome/Edge adres çubuğundaki yükleme simgesi (veya menü > yükle).
+  iPhone/iPad: Safari > Paylaş > "Ana Ekrana Ekle". (APK iPhone'da çalışmaz.
+  Uygulama iPhone/iPad'de denenmedi.)
+
+======================================================================
+BÖLÜM C - APK YAPMAK (PWABuilder)
+======================================================================
+1. Bilgisayarda https://www.pwabuilder.com adresini açın.
+2. Kendi adresinizi (https://KULLANICIADINIZ.github.io) yazın > "Start".
+3. Analiz bitince "Package For Stores" düğmesine basın.
+4. Android bölümünde "Generate Package" düğmesine basın.
+5. "Google Play" sekmesinde ayarlar:
+   - Package ID: örnek  io.github.kullaniciadiniz.videoustisi
+     (yalnızca küçük İngilizce harf, rakam, nokta. Sonradan DEĞİŞTİRMEYİN.)
+     Kullanıcı adınızda tire varsa tireyi yazmayın.
+   - App name: ۋىدىيو ئۇستىسى
+   - Short name: ۋىدىيو ئۇستىسى
+   - Signing key: "New" / "Create new"
+   Diğer ayarları olduğu gibi bırakın.
+6. "Download Package" (veya "Generate") > zip iner. Açın.
+7. İçinde tipik olarak şunlar olur (adlar biraz farklı olabilir):
+   .apk                   telefona kuracağınız dosya
+   .aab                   yalnızca Google Play'e yüklemek için
+   signing.keystore       imza anahtarınız
+   signing-key-info.txt   anahtarın şifreleri
+   assetlinks.json        uygulamayı sitenize bağlayan dosya
+8. ÇOK ÖNEMLİ: signing.keystore ve signing-key-info.txt dosyalarını güvenli yerde
+   saklayın (örneğin USB bellek). Kaybederseniz aynı uygulamayı güncelleyemezsiniz.
+   Bunları GitHub'a yüklemeyin ve kimseye göndermeyin.
+
+======================================================================
+BÖLÜM D - ADRES ÇUBUĞUNU KALDIRMAK
+======================================================================
+1. PWABuilder zip'indeki assetlinks.json dosyasını Not Defteri ile açıp
+   tüm içeriği kopyalayın.
+2. GitHub deponuzda .well-known/assetlinks.json dosyasını açın > kalem simgesi.
+3. İçindeki [] yazısını silin, kopyaladığınızı yapıştırın > "Commit changes".
+4. Birkaç dakika sonra tarayıcıda şunu açın; içerik görünmeli:
+   https://KULLANICIADINIZ.github.io/.well-known/assetlinks.json
+Not: İleride Google Play'e yüklerseniz Play'in verdiği ikinci imza parmak izini
+de bu dosyaya eklemeniz gerekir.
+
+======================================================================
+BÖLÜM E - APK'YI TELEFONA / TABLETE KURMAK
+======================================================================
+1. .apk dosyasını USB kablo, Drive veya Telegram "Kayıtlı Mesajlar" ile aktarın.
+2. Telefonda dosyaya dokunun.
+3. Android izin isterse yalnızca o uygulama (Dosyalar/Chrome/Telegram) için
+   "Bu kaynaktan izin ver" seçeneğini açın. Kurulumdan sonra tekrar kapatın.
+4. "Yükle" > "Aç".
+5. Adres çubuğu görünüyorsa: D bölümünü kontrol edin, uygulamayı kaldırıp
+   yeniden kurun.
+Cihazda güncel Chrome bulunmalı: PWABuilder APK'sı sitenizi Chrome motoruyla açar.
+
+GOOGLE'IN YENİ KURALI: Android geliştirici doğrulaması Eylül 2026'da Brezilya,
+Endonezya, Singapur ve Tayland'da başlıyor; 2027'den itibaren dünyaya yayılacak.
+Doğrulanmamış uygulamalar "advanced flow" (ek güvenlik adımları, bekleme süresi)
+veya ADB ile kurulabilecek. Ücretsiz "limited distribution" hesabı en fazla 20
+cihaza dağıtım içindir. Güncel durum:
+https://developer.android.com/developer-verification/guides
+
+======================================================================
+BÖLÜM F - UYGULAMAYI GÜNCELLEMEK
+======================================================================
+Yeni sürümde yalnızca site klasöründeki dosyaları GitHub'a yeniden yükleyin.
+.well-known/assetlinks.json dosyasının üzerine YAZMAYIN (yükleme sırasında
+.well-known klasörünü seçmeyin).
+Uygulama internet varken yeni sürümü siteden alır; kapatıp tekrar açın.
+Adı, simgeyi veya Package ID dışındaki Android ayarlarını değiştirmek için
+yeni APK gerekir ve AYNI imza anahtarını kullanmalısınız.
+
+======================================================================
+BİLİNMESİ GEREKENLER
+======================================================================
+- APK gerçek bir Android telefonda henüz denenmedi (APK'yı PWABuilder üretir).
+- İlk açılışta internet gerekir. Sonra ana dosyalar çevrimdışı açılır.
+  Yazı tipleri ve MP3 aracı internetten alınıp saklanır; MP3 kaydını çevrimdışı
+  kullanmadan önce internet varken bir kez deneyin.
+- Yapay zekâ ile vokal ayırma bu pakette kendi başına çalışmaz: internet sitesi
+  seçeneğini (üçüncü taraf site) veya bilgisayardaki ayrı sunucuyu gerektirir.
+- Video işlemleri gerçek zamanlıdır: ekran açık, uygulama önde kalmalı.
+- Çok uzun videolar telefonun belleğini aşabilir (1 saatlik video denenmedi).
+- Tüm özelliklerin tek tek kontrolü henüz tamamlanmadı.
+- Google Play'de yayımlamak ayrı bir iştir (geliştirici hesabı, ücret, inceleme).
