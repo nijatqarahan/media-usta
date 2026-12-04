@@ -1,0 +1,56 @@
+name: APK olustur
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Dosyalari kontrol et
+        run: |
+          test -f app/src/main/assets/index.html || { echo "HATA: app/src/main/assets/index.html yok. app klasoru eksik yuklenmis."; ls -R app | head -50; exit 1; }
+      - name: MP3 kutuphanesini uygulamanin icine koy (cevrimdisi calissin)
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fsSL -o "$RUNNER_TEMP/lame.min.js" https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js
+          test -s "$RUNNER_TEMP/lame.min.js"
+          cp "$RUNNER_TEMP/lame.min.js" app/src/main/assets/lame.min.js
+          sed -i 's#https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js#lame.min.js#' app/src/main/assets/index.html
+          grep -c 'src="lame.min.js"' app/src/main/assets/index.html
+      - name: Yazi tiplerini uygulamanin icine koy (cevrimdisi calissin)
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import re,sys,os,urllib.request,hashlib
+          root=sys.argv[1] if len(sys.argv)>1 else 'app/src/main/assets'
+          idx=os.path.join(root,'index.html');os.makedirs(os.path.join(root,'fonts'),exist_ok=True)
+          UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36'
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':UA}),timeout=60).read()
+          def local(css):
+              def one(m):
+                  u=m.group(1);n=hashlib.sha1(u.encode()).hexdigest()[:12]+'.woff2'
+                  p=os.path.join(root,'fonts',n)
+                  if not os.path.exists(p):open(p,'wb').write(get(u))
+                  return 'url(fonts/'+n+')'
+              return re.sub(r'url\((https://fonts\.gstatic\.com/[^)]+)\)',one,css)
+          html=open(idx,encoding='utf-8').read();done=0
+          for m in list(re.finditer(r'<link[^>]*href="(https://fonts\.googleapis\.com/[^"]+)"[^>]*>',html)):
+              try:
+                  css=local(get(m.group(1).replace('&amp;','&')).decode('utf-8'))
+                  html=html.replace(m.group(0),'<style>'+css+'</style>');done+=1
+              except Exception as e:print('font hatasi, internetten yuklenmeye devam edecek:',e)
+          open(idx,'w',encoding='utf-8').write(html)
+          print('gomulen yazi tipi sayfasi:',done,'dosya:',len(os.listdir(os.path.join(root,'fonts'))))
+          PY
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-ustisi-apk
+          path: app/build/outputs/apk/debug/app-debug.apk

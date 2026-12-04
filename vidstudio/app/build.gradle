@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.vidstudio.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.vidstudio.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false } }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.12.0' }
+
+/* the MP3 library is fetched once while building (needs internet during the build only) and then lives inside the app */
+tasks.register('fetchLame') {
+    def f = file('src/main/assets/lame.min.js')
+    onlyIf { !f.exists() || f.length() < 10000 }
+    doLast {
+        f.parentFile.mkdirs()
+        def u = new URL('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js')
+        f.withOutputStream { o -> u.openStream().withCloseable { i -> o << i } }
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'fetchLame' }
